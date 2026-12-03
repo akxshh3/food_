@@ -1,0 +1,80 @@
+{% extends 'orders/base.html' %}
+
+{% block title %}Delete Order #{{ order.order_id }} | FoodOrder Manager{% endblock %}
+
+{% block extra_css %}
+<style>
+    .delete-container {
+        max-width: 520px;
+        margin: 0 auto;
+    }
+
+    .delete-card {
+        padding: 26px 28px;
+    }
+
+    .delete-card h1 {
+        margin: 0 0 8px;
+        font-size: 1.4rem;
+    }
+
+    .detail-list {
+        background: var(--surface-muted);
+        border: 1px solid var(--border);
+        border-radius: 10px;
+        padding: 14px 16px;
+        margin: 18px 0 22px;
+        display: grid;
+        gap: 8px;
+        font-size: 0.92rem;
+    }
+
+    .detail-row {
+        display: flex;
+        justify-content: space-between;
+        gap: 12px;
+    }
+
+    .delete-actions {
+        display: flex;
+        justify-content: flex-end;
+        gap: 10px;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="delete-container">
+    <div class="card delete-card">
+        <h1>Delete Order #{{ order.order_id }}?</h1>
+        <p class="muted" style="margin: 0;">
+            This action will permanently remove this order record from the database.
+        </p>
+
+        <div class="detail-list">
+            <div class="detail-row">
+                <span class="muted">Customer</span>
+                <strong>{{ order.customer_name }}</strong>
+            </div>
+            <div class="detail-row">
+                <span class="muted">Food Item</span>
+                <strong>{{ order.food_item }} (×{{ order.quantity }})</strong>
+            </div>
+            <div class="detail-row">
+                <span class="muted">Total Amount</span>
+                <strong>₹{{ order.total_amount|floatformat:2 }}</strong>
+            </div>
+            <div class="detail-row">
+                <span class="muted">Status</span>
+                <span class="badge badge-{{ order.order_status|lower }}">{{ order.order_status }}</span>
+            </div>
+        </div>
+
+        <form method="post" class="delete-actions">
+            {% csrf_token %}
+            <a href="{% url 'order_list' %}" class="btn btn-secondary">Cancel</a>
+            <button type="submit" class="btn btn-danger">Confirm Delete</button>
+        </form>
+    </div>
+</div>
+{% endblock %}

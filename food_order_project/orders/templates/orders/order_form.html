@@ -1,0 +1,193 @@
+{% extends 'orders/base.html' %}
+
+{% block title %}{{ page_title }} | FoodOrder Manager{% endblock %}
+
+{% block extra_css %}
+<style>
+    .form-container {
+        max-width: 620px;
+        margin: 0 auto;
+    }
+
+    .form-card {
+        padding: 26px 28px;
+    }
+
+    .form-header {
+        margin-bottom: 22px;
+    }
+
+    .form-header h1 {
+        margin: 0 0 6px;
+        font-size: 1.45rem;
+    }
+
+    .form-header p {
+        margin: 0;
+        color: var(--text-muted);
+        font-size: 0.92rem;
+    }
+
+    .form-group {
+        margin-bottom: 18px;
+    }
+
+    .form-group label {
+        display: block;
+        margin-bottom: 6px;
+        font-size: 0.9rem;
+        font-weight: 600;
+    }
+
+    .form-row {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 14px;
+    }
+
+    .field-error {
+        margin-top: 6px;
+        color: var(--danger);
+        font-size: 0.84rem;
+        font-weight: 500;
+    }
+
+    .summary-box {
+        background: var(--primary-soft);
+        border: 1px solid #fed7aa;
+        border-radius: 10px;
+        padding: 14px 16px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin-bottom: 22px;
+    }
+
+    .summary-box strong {
+        font-size: 1.2rem;
+        color: var(--primary-dark);
+    }
+
+    .form-actions {
+        display: flex;
+        justify-content: flex-end;
+        gap: 10px;
+        margin-top: 8px;
+    }
+
+    @media (max-width: 600px) {
+        .form-row {
+            grid-template-columns: 1fr;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="form-container">
+    <div class="card form-card">
+        <div class="form-header">
+            <h1>{{ page_title }}</h1>
+            <p>
+                {% if is_edit %}
+                    Modify order details or update status. Note: once marked Delivered, an order cannot be edited.
+                {% else %}
+                    New orders start in <strong>Pending</strong> status. Total amount is calculated automatically.
+                {% endif %}
+            </p>
+        </div>
+
+        {% if form.non_field_errors %}
+            <div class="alert alert-error" style="margin-bottom: 18px;">
+                {% for err in form.non_field_errors %}
+                    <div>{{ err }}</div>
+                {% endfor %}
+            </div>
+        {% endif %}
+
+        <form method="post" novalidate>
+            {% csrf_token %}
+
+            <div class="form-group">
+                <label for="{{ form.customer_name.id_for_label }}">{{ form.customer_name.label }}</label>
+                {{ form.customer_name }}
+                {% for err in form.customer_name.errors %}
+                    <div class="field-error">{{ err }}</div>
+                {% endfor %}
+            </div>
+
+            <div class="form-group">
+                <label for="{{ form.food_item.id_for_label }}">{{ form.food_item.label }}</label>
+                {{ form.food_item }}
+                {% for err in form.food_item.errors %}
+                    <div class="field-error">{{ err }}</div>
+                {% endfor %}
+            </div>
+
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="{{ form.quantity.id_for_label }}">{{ form.quantity.label }}</label>
+                    {{ form.quantity }}
+                    {% for err in form.quantity.errors %}
+                        <div class="field-error">{{ err }}</div>
+                    {% endfor %}
+                </div>
+
+                <div class="form-group">
+                    <label for="{{ form.price_per_item.id_for_label }}">{{ form.price_per_item.label }}</label>
+                    {{ form.price_per_item }}
+                    {% for err in form.price_per_item.errors %}
+                        <div class="field-error">{{ err }}</div>
+                    {% endfor %}
+                </div>
+            </div>
+
+            {% if is_edit %}
+                <div class="form-group">
+                    <label for="{{ form.order_status.id_for_label }}">{{ form.order_status.label }}</label>
+                    {{ form.order_status }}
+                    {% for err in form.order_status.errors %}
+                        <div class="field-error">{{ err }}</div>
+                    {% endfor %}
+                </div>
+            {% endif %}
+
+            <div class="summary-box">
+                <div>
+                    <div style="font-weight: 600;">Calculated Total Amount</div>
+                    <div class="muted" style="font-size: 0.82rem;">Quantity × Price per Item</div>
+                </div>
+                <strong id="total-preview">₹0.00</strong>
+            </div>
+
+            <div class="form-actions">
+                <a href="{% url 'order_list' %}" class="btn btn-secondary">Cancel</a>
+                <button type="submit" class="btn btn-primary">
+                    {% if is_edit %}Save Changes{% else %}Create Order{% endif %}
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script>
+    (function () {
+        const qtyInput = document.getElementById('id_quantity');
+        const priceInput = document.getElementById('id_price_per_item');
+        const totalPreview = document.getElementById('total-preview');
+
+        function updateTotal() {
+            const qty = parseFloat(qtyInput.value) || 0;
+            const price = parseFloat(priceInput.value) || 0;
+            const total = qty > 0 && price > 0 ? qty * price : 0;
+            totalPreview.textContent = '₹' + total.toFixed(2);
+        }
+
+        if (qtyInput && priceInput && totalPreview) {
+            qtyInput.addEventListener('input', updateTotal);
+            priceInput.addEventListener('input', updateTotal);
+            updateTotal();
+        }
+    })();
+</script>
+{% endblock %}
